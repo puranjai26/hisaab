@@ -91,7 +91,7 @@ Then edit `server/.env`:
 |---|---|
 | `PORT` | Optional, default `4000` |
 | `MONGODB_URI` | Your MongoDB connection string, e.g. `mongodb://127.0.0.1:27017/hisaab` or your Atlas `mongodb+srv://…/hisaab` string |
-| `JWT_SECRET` | A long random string, at least 32 characters. You can make one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `JWT_SECRET` | A long random string, at least 32 characters. The server refuses to start with the example value. You can make one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 
 `server/.env` is ignored by Git. Never commit it.
 
@@ -122,7 +122,7 @@ npm start        # Express serves the API and the React app on http://localhost:
 npm test
 ```
 
-This runs 46 tests: unit tests for the split and settle-up logic (including the worked example and 200 random groups where balances must add up to 0 and the payments must clear every debt), and API tests on a temporary in-memory MongoDB that never touches your real data. The first run downloads a MongoDB binary, so it needs internet and is slower.
+This runs 50 tests: unit tests for the split and settle-up logic (including the worked example and 200 random groups where balances must add up to 0 and the payments must clear every debt), checks that the server refuses missing or example settings, and API tests on a temporary in-memory MongoDB that never touches your real data. The first run downloads a MongoDB binary, so it needs internet and is slower.
 
 ---
 
