@@ -128,7 +128,21 @@ This runs 46 tests: unit tests for the split and settle-up logic (including the 
 
 ## Screenshots
 
-Screenshots of the app are not included yet. They will be added to [`docs/screenshots/`](docs/screenshots/).
+These are from my work with Code0. Screenshots of the app itself are not included yet.
+
+**Code0 tracing the "Add expense" flow, with file:line links**
+
+![Code0 tracing the Add expense flow](docs/screenshots/code0-1-trace-2.png)
+
+**Code0's review: an uppercase member id crashes recording a payment**
+
+![Code0 review claim about uppercase member ids](docs/screenshots/code0-2-review-2.png)
+
+**Code0 writing tests for its claims, without changing app code**
+
+![Code0 adding tests to api.test.js](docs/screenshots/code0-3-tests-2.png)
+
+All Code0 screenshots, with captions, are in [`docs/AI_LOG.md`](docs/AI_LOG.md).
 
 ---
 
@@ -140,7 +154,7 @@ After the app was working, I used **Code0** (Frigga Cloud's VS Code extension) t
 
 - **Tracing the code:** Code0 traced the path from clicking "Add expense" to the balances changing, with file and line references. I opened each file to confirm it. It also pointed out that the new balances come from a separate GET request, not from the POST response. One mistake: it referred to a step that was not in its own list.
 - **Reviewing risky inputs:** Code0 listed inputs that might break the money logic. I did not trust the claims until I had tested them.
-- **Proving a bug with tests, then fixing it:** Code0 wrote tests for its two main claims. One was a **real bug**: a member id in uppercase made `POST /settlements` crash with a `500`. The other was a **false alarm**: bad exact splits were already rejected with `400`. I approved the plan, checked the stack trace, and confirmed that the fix changed only 2 files and that all tests passed.
+- **Proving a bug with tests, then fixing it:** Code0 wrote tests for its two main claims. One was a **real bug**: a member id in uppercase made `POST /settlements` crash with a `500`, and let someone skip the "cannot pay themselves" check. After the fix, these give `201` and `400`. The other was a **false alarm**: bad exact splits were already rejected with `400`. I approved the plan, checked the stack trace, and confirmed that the fix changed only 2 files and that all tests passed.
 
 My full notes, including what Code0 got wrong, are in [`docs/AI_LOG.md`](docs/AI_LOG.md).
 
@@ -150,7 +164,7 @@ My full notes, including what Code0 got wrong, are in [`docs/AI_LOG.md`](docs/AI
 |---|---|---|
 | 1 | Trace "Add expense" from the click to the new balance, file by file | Understood the full flow; checked the file:line references myself. No code change |
 | 2 | Review which inputs could break splitting, balances or settlements | Two claims to test: uppercase member ids, and bad exact splits |
-| 3 | Prove those claims with tests, then fix the real one | Uppercase ids crashed settlements (500). Fixed by lowercasing ids in the shared validator. Commit [`c7808a5`](https://github.com/puranjai26/hisaab/commit/c7808a5e43f774ba5758e753b3bc91180dc69bbb) |
+| 3 | Prove those claims with tests, then fix the real one | Uppercase ids crashed settlements (500) and skipped the "cannot pay themselves" check. Fixed by lowercasing ids in the shared validator. Commit [`c7808a5`](https://github.com/puranjai26/hisaab/commit/c7808a5e43f774ba5758e753b3bc91180dc69bbb) |
 
 ---
 
