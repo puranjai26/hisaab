@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+
+# Private notes
+CLAUDE.md
+ARCHITECTURE.md
+
+# System and editor files
+.DS_Store
+*.log
