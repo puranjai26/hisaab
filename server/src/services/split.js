@@ -3,7 +3,7 @@ import { ApiError } from '../utils/ApiError.js';
 // Pure logic: no Express, no Mongoose. All ids are strings.
 
 // 12345 paise -> "₹123.45", using only whole numbers.
-function formatRupees(paise) {
+export function formatRupees(paise) {
   const rupees = Math.floor(paise / 100);
   const rest = String(paise % 100).padStart(2, '0');
   return `₹${rupees}.${rest}`;
