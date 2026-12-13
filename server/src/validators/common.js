@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { MAX_AMOUNT_PAISE } from '../models/Expense.js';
 
-export const objectId = z.string({ error: 'Choose a member' }).regex(/^[0-9a-f]{24}$/i, 'Invalid id');
+// Lowercased first, so "65AB…" and "65ab…" are the same member everywhere after validation.
+export const objectId = z.string({ error: 'Choose a member' }).toLowerCase().regex(/^[0-9a-f]{24}$/, 'Invalid id');
 
 export const amountPaise = z
   .number({ error: 'Enter an amount' })

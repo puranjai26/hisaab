@@ -336,6 +336,52 @@ test('deleting a group also deletes its expenses and settlements', async () => {
   assert.equal(await mongoose.connection.collection('settlements').countDocuments(), 0);
 });
 
+// ---- Activity 4: claims from the Code0 review ----
+
+test('a settlement with an uppercase member id gives a clean answer, not a 500', async () => {
+  const token = await registerUser();
+  const { group, id } = await createFlat(token);
+  await addWorkedExample(token, group, id);
+  const url = `/api/groups/${group._id}/settlements`;
+
+  // Same member as id.Aman, only the letters are uppercase.
+  const res = await request(app).post(url).set(auth(token))
+    .send({ from: id.Diya, to: id.Aman.toUpperCase(), amountPaise: 1000, date: '2026-12-11' });
+  assert.notEqual(res.status, 500, JSON.stringify(res.body));
+});
+
+test('paying yourself is refused even when one id is uppercase', async () => {
+  const token = await registerUser();
+  const { group, id } = await createFlat(token);
+  await addWorkedExample(token, group, id);
+
+  const res = await request(app).post(`/api/groups/${group._id}/settlements`).set(auth(token))
+    .send({ from: id.Diya, to: id.Diya.toUpperCase(), amountPaise: 100, date: '2026-12-11' });
+  assert.equal(res.status, 400, JSON.stringify(res.body));
+});
+
+test('exact split: a repeated member or shares that do not add up are rejected', async () => {
+  const token = await registerUser();
+  const { group, id } = await createFlat(token);
+  const url = `/api/groups/${group._id}/expenses`;
+  const base = { description: 'Dinner', amountPaise: 90000, category: 'Food', date: '2026-12-10', paidBy: id.Chirag, splitType: 'exact' };
+
+  // Adds up to the total, but Chirag appears twice.
+  const repeated = await request(app).post(url).set(auth(token))
+    .send({ ...base, shares: [{ member: id.Chirag, amountPaise: 20000 }, { member: id.Chirag, amountPaise: 70000 }] });
+  assert.equal(repeated.status, 400);
+  assert.match(repeated.body.error.message, /only once/);
+
+  // ₹200 + ₹600 = ₹800, but the expense is ₹900.
+  const short = await request(app).post(url).set(auth(token))
+    .send({ ...base, shares: [{ member: id.Chirag, amountPaise: 20000 }, { member: id.Diya, amountPaise: 60000 }] });
+  assert.equal(short.status, 400);
+  assert.match(short.body.error.message, /add up to ₹800.00 but the expense is ₹900.00/);
+
+  // Nothing was saved.
+  assert.equal(await mongoose.connection.collection('expenses').countDocuments(), 0);
+});
+
 test('bad JSON, large bodies and unknown URLs give JSON errors', async () => {
   const badJson = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{"email":');
   assert.equal(badJson.status, 400);
